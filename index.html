@@ -1,162 +1,403 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Athena · Captura rápida de ideas</title>
-<style>
-  :root { color-scheme: light dark; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    max-width: 480px;
-    margin: 8vh auto 0;
-    padding: 0 20px;
-    color: #222;
-  }
-  h1 { font-size: 1.3rem; margin-bottom: 4px; }
-  p.sub { color: #666; font-size: 0.9rem; margin-top: 0; }
-  label {
-    display: block;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 4px;
-    margin-top: 14px;
-  }
-  label .opcional { font-weight: 400; color: #888; }
-  textarea, input {
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 1rem;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    font-family: inherit;
-  }
-  textarea { min-height: 70px; resize: vertical; }
-  button {
-    width: 100%;
-    padding: 12px;
-    font-size: 1rem;
-    border: none;
-    border-radius: 8px;
-    background: #222;
-    color: #fff;
-    cursor: pointer;
-    margin-top: 20px;
-  }
-  button:disabled { opacity: 0.5; cursor: default; }
-  #estado { margin-top: 14px; font-size: 0.9rem; min-height: 1.2em; }
-  #estado.ok { color: #1a7f37; }
-  #estado.error { color: #c0392b; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athena — Nota rápida</title>
+    <style>
+        /* ===== RESET Y ESTILOS GLOBALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #1e1e1e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background: #0d0d0d;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .container {
+            background: #1a1a1a;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        body.dark-mode textarea {
+            background: #2a2a2a;
+            color: #e0e0e0;
+            border-color: #3a3a3a;
+        }
+
+        body.dark-mode textarea::placeholder {
+            color: #888;
+        }
+
+        body.dark-mode button {
+            background: #0066cc;
+        }
+
+        body.dark-mode button:hover {
+            background: #0055bb;
+        }
+
+        body.dark-mode .estado-exito {
+            color: #4caf50;
+        }
+
+        body.dark-mode .estado-error {
+            color: #ef5350;
+        }
+
+        .container {
+            max-width: 680px;
+            width: 100%;
+            background: #ffffff;
+            padding: 30px 28px 28px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitulo {
+            font-size: 0.95rem;
+            color: #777;
+            margin-bottom: 22px;
+            border-left: 3px solid #0066cc;
+            padding-left: 14px;
+        }
+
+        body.dark-mode .subtitulo {
+            color: #aaa;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            max-height: 65vh;
+            padding: 18px 20px;
+            font-size: 1.05rem;
+            line-height: 1.65;
+            font-family: inherit;
+            border: 1.5px solid #ddd;
+            border-radius: 14px;
+            background: #fafafa;
+            color: #1e1e1e;
+            resize: vertical;
+            transition: border 0.2s, background 0.3s, color 0.3s;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #0066cc;
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.12);
+        }
+
+        textarea::placeholder {
+            color: #aaa;
+            font-weight: 400;
+            font-size: 1rem;
+        }
+
+        button {
+            margin-top: 18px;
+            width: 100%;
+            padding: 16px 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #0055bb;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .estado {
+            margin-top: 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.25s;
+        }
+
+        .estado-exito {
+            color: #2e7d32;
+        }
+
+        .estado-error {
+            color: #c62828;
+        }
+
+        .estado-cargando {
+            color: #0066cc;
+        }
+
+        .toggle-dark {
+            position: fixed;
+            top: 18px;
+            right: 22px;
+            background: rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, border-color 0.2s;
+            backdrop-filter: blur(4px);
+            color: #1e1e1e;
+        }
+
+        body.dark-mode .toggle-dark {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.10);
+            color: #e0e0e0;
+        }
+
+        .toggle-dark:hover {
+            background: rgba(0, 0, 0, 0.10);
+        }
+        body.dark-mode .toggle-dark:hover {
+            background: rgba(255, 255, 255, 0.10);
+        }
+
+        .cambiar-token {
+            display: inline-block;
+            margin-top: 14px;
+            font-size: 0.8rem;
+            color: #999;
+            text-decoration: none;
+        }
+        .cambiar-token:hover { text-decoration: underline; }
+
+        @media (max-width: 500px) {
+            .container { padding: 20px 16px; }
+            h1 { font-size: 1.3rem; }
+            textarea { min-height: 220px; font-size: 0.95rem; }
+            .toggle-dark { top: 12px; right: 14px; font-size: 0.75rem; padding: 6px 12px; }
+        }
+    </style>
 </head>
 <body>
-  <h1>Captura rápida de ideas</h1>
-  <p class="sub">Guarda ideas sin pensar. Se revisan después. Va directo al buzón de Cloudflare (DEC-043), no pasa por n8n.</p>
 
-  <form id="formulario">
-    <label for="titulo">Título de la idea</label>
-    <input id="titulo" type="text" placeholder="Una frase que la resuma" required>
+    <button class="toggle-dark" id="toggleDark" title="Cambiar modo oscuro/claro">
+        <span id="darkIcon">🌙</span> <span id="darkLabel">Oscuro</span>
+    </button>
 
-    <label for="nota">Nota rápida <span class="opcional">(opcional, 1–2 frases)</span></label>
-    <textarea id="nota" placeholder="Un poco más de contexto, si hace falta"></textarea>
+    <div class="container">
+        <h1>📝 Athena · Nota rápida</h1>
+        <div class="subtitulo">Escribe tu idea, tarea o cualquier cosa que quieras guardar.</div>
 
-    <label for="enlace">Enlace <span class="opcional">(opcional, si aplica)</span></label>
-    <input id="enlace" type="url" placeholder="https://...">
+        <textarea id="notaInput" placeholder="Ejemplo: Revisar el informe de ventas antes del jueves."></textarea>
 
-    <label for="origen">Origen <span class="opcional">(opcional)</span></label>
-    <input id="origen" type="text" placeholder="De dónde viene esta idea">
+        <button id="enviarBtn">📤 Enviar a Athena</button>
 
-    <button type="submit">Guardar idea</button>
-  </form>
-  <div id="estado"></div>
-  <p class="sub"><a href="#" id="cambiar-token">Cambiar el token guardado en este navegador</a></p>
+        <div id="estado" class="estado"></div>
+        <a href="#" id="cambiarToken" class="cambiar-token">Cambiar el token guardado en este navegador</a>
+    </div>
 
-  <script>
-    // El token NUNCA vive en este archivo ni en el repositorio: esta página
-    // es pública en GitHub Pages, y cualquiera que la abra puede ver su
-    // código fuente. Se pide una vez por navegador y se guarda solo en
-    // localStorage, en el ordenador de quien la usa (DEC-044) — el mismo
-    // sitio donde vive el bookmarklet de Navegador.
-    const CLAVE_TOKEN = "athena_shared_token";
-    const URL_WORKER = "https://athena-buzon.carmenhat.workers.dev/formulario";
+    <script>
+        (function() {
+            'use strict';
 
-    function obtenerToken() {
-      let token = localStorage.getItem(CLAVE_TOKEN);
-      if (!token) {
-        token = (prompt("Token del buzón de Athena (se guarda solo en este navegador):") || "").trim();
-        if (token) localStorage.setItem(CLAVE_TOKEN, token);
-      }
-      return token;
-    }
+            // Migrado al buzón de Cloudflare el 12 de agosto de 2026 (DEC-043,
+            // actualización que saca a Notas de la sub-fase 2b: no lleva
+            // adjuntos, así que no tenía que esperar a la decisión de
+            // binarios de HookNote). Ya no pasa por n8n/ngrok.
+            const URL_WORKER = 'https://athena-buzon.carmenhat.workers.dev/notas';
 
-    document.getElementById("cambiar-token").addEventListener("click", (evento) => {
-      evento.preventDefault();
-      localStorage.removeItem(CLAVE_TOKEN);
-      obtenerToken();
-    });
+            // El token NUNCA vive en este archivo ni en el repositorio: esta
+            // página es pública en GitHub Pages. Se pide una vez por
+            // navegador y se guarda solo en localStorage (DEC-044), igual
+            // que el bookmarklet de Navegador y la página de Formulario.
+            const CLAVE_TOKEN = 'athena_shared_token';
 
-    const form = document.getElementById("formulario");
-    const estado = document.getElementById("estado");
-    const boton = form.querySelector("button");
+            function obtenerToken() {
+                let token = localStorage.getItem(CLAVE_TOKEN);
+                if (!token) {
+                    token = (prompt('Token del buzón de Athena (se guarda solo en este navegador):') || '').trim();
+                    if (token) localStorage.setItem(CLAVE_TOKEN, token);
+                }
+                return token;
+            }
 
-    form.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
+            document.getElementById('cambiarToken').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem(CLAVE_TOKEN);
+                obtenerToken();
+            });
 
-      const titulo = document.getElementById("titulo").value.trim();
-      const nota = document.getElementById("nota").value.trim();
-      const enlace = document.getElementById("enlace").value.trim();
-      const origen = document.getElementById("origen").value.trim();
-      if (!titulo) return;
+            const notaInput = document.getElementById('notaInput');
+            const enviarBtn = document.getElementById('enviarBtn');
+            const estado = document.getElementById('estado');
 
-      // El Worker solo entiende contenido/url/autor (src/index.js del
-      // buzón): título y nota se combinan en un solo contenido, igual que
-      // hace el bookmarklet con título+selección.
-      const contenido = nota ? `${titulo}\n\n${nota}` : titulo;
+            // ============================================================
+            // 2. MODO OSCURO (persistente en localStorage)
+            // ============================================================
+            const toggleBtn = document.getElementById('toggleDark');
+            const darkIcon = document.getElementById('darkIcon');
+            const darkLabel = document.getElementById('darkLabel');
 
-      const token = obtenerToken();
-      if (!token) {
-        estado.textContent = "Hace falta el token para guardar.";
-        estado.className = "error";
-        return;
-      }
+            function aplicarModo(oscuro) {
+                document.body.classList.toggle('dark-mode', oscuro);
+                localStorage.setItem('athena-dark-mode', oscuro ? 'true' : 'false');
+                if (oscuro) {
+                    darkIcon.textContent = '☀️';
+                    darkLabel.textContent = 'Claro';
+                } else {
+                    darkIcon.textContent = '🌙';
+                    darkLabel.textContent = 'Oscuro';
+                }
+            }
 
-      boton.disabled = true;
-      estado.textContent = "Guardando…";
-      estado.className = "";
+            const guardado = localStorage.getItem('athena-dark-mode');
+            if (guardado === 'true') {
+                aplicarModo(true);
+            } else if (guardado === 'false') {
+                aplicarModo(false);
+            } else {
+                const prefiereOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                aplicarModo(prefiereOscuro);
+            }
 
-      try {
-        const respuesta = await fetch(URL_WORKER, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Athena-Token": token,
-          },
-          body: JSON.stringify({ contenido, url: enlace, autor: origen }),
-        });
+            toggleBtn.addEventListener('click', function() {
+                const esOscuro = document.body.classList.contains('dark-mode');
+                aplicarModo(!esOscuro);
+            });
 
-        if (respuesta.ok) {
-          estado.textContent = "Idea guardada.";
-          estado.className = "ok";
-          form.reset();
-        } else if (respuesta.status === 401) {
-          // Token guardado incorrecto: se descarta para que la próxima
-          // vez vuelva a pedirlo, en vez de fallar siempre en silencio.
-          localStorage.removeItem(CLAVE_TOKEN);
-          estado.textContent = "Token incorrecto — se ha olvidado, vuelve a intentarlo.";
-          estado.className = "error";
-        } else {
-          const texto = await respuesta.text();
-          estado.textContent = `Error ${respuesta.status}: ${texto}`;
-          estado.className = "error";
-        }
-      } catch (error) {
-        estado.textContent = `Error de red: ${error.message}`;
-        estado.className = "error";
-      } finally {
-        boton.disabled = false;
-      }
-    });
-  </script>
+            // ============================================================
+            // 3. ENVÍO DE LA NOTA
+            // ============================================================
+            function mostrarEstado(texto, tipo) {
+                estado.textContent = texto;
+                estado.className = 'estado';
+                if (tipo === 'exito') estado.classList.add('estado-exito');
+                else if (tipo === 'error') estado.classList.add('estado-error');
+                else if (tipo === 'cargando') estado.classList.add('estado-cargando');
+            }
+
+            function enviarNota() {
+                const contenido = notaInput.value.trim();
+
+                if (!contenido) {
+                    mostrarEstado('✍️ Escribe algo antes de enviar.', 'error');
+                    notaInput.focus();
+                    return;
+                }
+
+                const token = obtenerToken();
+                if (!token) {
+                    mostrarEstado('✍️ Hace falta el token para guardar.', 'error');
+                    return;
+                }
+
+                enviarBtn.disabled = true;
+                mostrarEstado('⏳ Enviando a Athena...', 'cargando');
+
+                fetch(URL_WORKER, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Athena-Token': token,
+                    },
+                    body: JSON.stringify({ contenido: contenido })
+                })
+                .then(response => {
+                    if (response.status === 401) {
+                        // Token guardado incorrecto: se olvida para que la
+                        // próxima vez lo vuelva a pedir, en vez de fallar
+                        // en silencio siempre igual.
+                        localStorage.removeItem(CLAVE_TOKEN);
+                        throw new Error('Token incorrecto — se ha olvidado, inténtalo de nuevo.');
+                    }
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            throw new Error(`Error ${response.status}: ${text}`);
+                        });
+                    }
+                    // El Worker responde texto plano "OK", no JSON.
+                    return response.text();
+                })
+                .then(function() {
+                    mostrarEstado('✅ ¡Guardado en Athena!', 'exito');
+                    notaInput.value = '';
+                    notaInput.focus();
+                })
+                .catch(err => {
+                    console.error('Error al enviar:', err);
+                    mostrarEstado('❌ Error al guardar: ' + err.message, 'error');
+                })
+                .finally(() => {
+                    enviarBtn.disabled = false;
+                });
+            }
+
+            // ============================================================
+            // 4. EVENTOS
+            // ============================================================
+            enviarBtn.addEventListener('click', enviarNota);
+
+            notaInput.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    enviarNota();
+                }
+            });
+
+            // ============================================================
+            // 5. AUTOEXPANDIR EL TEXTAREA
+            // ============================================================
+            function autoExpand() {
+                notaInput.style.height = 'auto';
+                notaInput.style.height = Math.min(notaInput.scrollHeight, window.innerHeight * 0.65) + 'px';
+            }
+            notaInput.addEventListener('input', autoExpand);
+            setTimeout(autoExpand, 50);
+
+        })();
+    </script>
 </body>
 </html>
